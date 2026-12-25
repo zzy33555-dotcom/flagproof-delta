@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Flagproof Delta</title>
+<style>
+:root{--ink:#162d2c;--soft:#526866;--line:#cedbd6;--accent:#006458;--paper:#f5f7f3;--white:#fff;--new:#a52f21;--mono:ui-monospace,Consolas,monospace;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--white);border-radius:9px;padding:9px 15px;font-size:.875rem;font-weight:620}button:hover:not(:disabled){border-color:var(--accent);background:#edf7f2}button:disabled{opacity:.52;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #187cce;outline-offset:3px}
+header{background:var(--ink);color:white}.wrap{max-width:1050px;margin:auto;padding:0 32px}.bar,.head,.tools,.stamp,.brand,.meta,.right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.head,.tools{justify-content:space-between}.bar{padding:17px 0}.brand{font-weight:720;letter-spacing:-.04em;font-size:1.2rem}.brand span{color:#9be2c1;font-weight:550}.brand svg{width:32px;height:32px}.local{font-size:.8rem;color:#c2e1d6}.local:before{content:"";display:inline-block;width:7px;height:7px;background:#84e6ad;border-radius:50%;margin-right:7px}
+header button{background:transparent;border-color:#5d7b73;color:white;padding:5px 11px}header button:hover:not(:disabled){color:var(--ink)}
+main{padding:38px 0}h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.045em;line-height:1.18}h2{font-size:1.1rem;line-height:1.3}.sub{color:var(--soft);font-size:.94rem;margin-top:9px}.head{align-items:flex-start}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover:not(:disabled){background:#004d43}
+.sources{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:25px 0 14px}.source{display:flex;text-align:left;align-items:center;min-width:0;padding:15px 18px;gap:13px;width:100%;border-radius:14px}.tag{font:600 14px var(--mono);color:var(--accent);width:34px;height:38px;background:#e5f3ec;display:grid;place-items:center;border-radius:7px;flex-shrink:0}.stack{flex:1;min-width:0}.stack span{display:block;color:var(--soft);font-size:.76rem;font-weight:500}.filename{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 .92rem/1.65 var(--mono)}.upload{flex-shrink:0;color:var(--accent);font-size:1.1rem}#swap{border-radius:100%;font-size:1.35rem;width:42px;height:42px;padding:0;line-height:1}
+.tip,.warn{padding:11px 15px;font-size:.87rem;border-radius:9px;background:#e0efe9;color:#215445}.warn{color:#77431e;background:#fff0d9;white-space:pre-line;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:10px 0}.warn:empty,.tip:empty{display:none}
+.stats{margin:24px 0 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{border-radius:12px;display:flex;align-items:center;justify-content:space-between;text-align:left;flex-wrap:wrap;gap:5px;min-height:77px;padding:13px 17px}.stat[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#f5fffa}.stat strong{font-size:1.65rem;letter-spacing:-.04em;line-height:1.2;font-variant-numeric:tabular-nums}.stat span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:currentColor}.new{color:var(--new);--tint:#ffebe6}.existing{color:#3c5874;--tint:#e9eff6}.gone{color:#046b54;--tint:#dff3e8}.unscanned{color:#8a531a;--tint:#f9ecdb}
+.tools{margin:28px 0 13px}.tools input{width:min(280px,100%);border:1px solid var(--line);background:white;border-radius:8px;padding:9px 12px;font-size:.9rem}.tools .right{max-width:100%}.tools button{background:transparent;padding:9px 12px}.tools button[aria-pressed=true]{background:var(--ink);color:white}
+#list{display:grid;gap:9px}details{background:#fff;border:1px solid var(--line);border-radius:12px}summary{cursor:pointer;list-style:none;display:grid;align-items:center;grid-template-columns:108px minmax(0,1fr) minmax(0,1.4fr) 20px;gap:14px;padding:17px}summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:1.15rem;text-align:center;color:var(--soft)}details[open] summary:after{content:"−"}details[open] summary{border-bottom:1px solid var(--line)}summary:hover{background:#f9fbf9;border-radius:12px}
+.pill{background:var(--tint);padding:5px 10px;font-size:.78rem;font-weight:650;border-radius:7px;justify-self:start}.where,.change{overflow-wrap:anywhere;font:500 .865rem/1.55 var(--mono);unicode-bidi:plaintext}.where{color:var(--soft)}.change{font-weight:650}.minus{color:var(--new)}.plus{color:#126252}.info{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 18px 19px}.info section{min-width:0}.info small{display:block;color:var(--soft);font-weight:600;margin-bottom:5px}.info p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem;unicode-bidi:plaintext}.meta{color:var(--soft);grid-column:1/-1;font-size:.8rem;overflow-wrap:anywhere;white-space:pre-wrap}
+#more{margin:17px auto 0;display:block}#more[hidden]{display:none}#empty{background:#fff;text-align:center;padding:28px;border:1px dashed var(--line);border-radius:10px;color:var(--soft)}footer{font-size:.82rem;line-height:1.65;color:var(--soft);margin:28px 0 6px;border-top:1px solid var(--line);padding-top:16px}footer strong{font-weight:650;color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:760px){.wrap{padding:0 17px}.local{display:none}main{padding:25px 0}.stats{grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}.stat{min-height:58px;padding:11px 13px}.stat strong{font-size:1.4rem}.source{padding:11px;gap:9px}.sources{gap:7px}.tools{margin:21px 0 12px}summary{grid-template-columns:auto 1fr 16px;gap:10px;padding:13px}.change{grid-column:1/3;grid-row:2}summary:after{grid-column:3;grid-row:1/3}.info{grid-template-columns:1fr}.head .right{margin-top:4px}}
+@media(max-width:580px){.sources{grid-template-columns:1fr auto;margin:17px 0 11px}.source{grid-column:1/2}#swap{grid-column:2;grid-row:1/3;transform:rotate(90deg)}.tools .right{width:100%;flex-wrap:nowrap;gap:8px}.tools input{flex:1;min-width:0}.tools button{flex-shrink:0}.brand{font-size:1.1rem}.right{gap:7px}button{padding:9px 12px}.bar{padding:13px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="bar">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 29 18 4l15 25H3Z" stroke="#93e4bb" fill="none" stroke-width="3.6" stroke-linejoin="round"/><path d="m8 20 8 7L29 11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Flagproof <span>Delta</span></div></div>
+<div class="right"><span class="local" data-i="offline"></span><button id="lang"></button></div>
+</div></div></header>
+<div class="wrap"><main>
+<div class="head"><div><h1 data-i="title"></h1><p class="sub" data-i="sub"></p></div>
+<div class="right"><button id="demo" data-i="demo"></button><button class="primary" id="save" data-i="save"></button></div></div>
+<div class="sources">
+<button id="baseline" class="source"><span class="tag">A</span><span class="stack"><span data-i="base"></span><bdi class="filename" id="a"></bdi></span><span class="upload" aria-hidden="true">↥</span></button>
+<button id="swap">⇄</button>
+<button id="current" class="source"><span class="tag">B</span><span class="stack"><span data-i="now"></span><bdi class="filename" id="b"></bdi></span><span class="upload" aria-hidden="true">↥</span></button>
+</div>
+<input type="file" id="fileA" accept=".json,application/json" hidden>
+<input type="file" id="fileB" accept=".json,application/json" hidden>
+<div id="notice" class="tip" role="status"></div><div id="error" role="alert" class="warn"></div><div id="warnings" class="warn"></div>
+<div class="stats" id="stats" role="group"></div>
+<div class="tools"><h2 id="count" aria-live="polite"></h2><div class="right"><button id="all" data-i="all"></button><input type="search" id="search" autocomplete="off"></div></div>
+<div id="list"></div><p id="empty" hidden></p><button id="more" data-i="more" hidden></button>
+<footer><strong data-i="footTitle"></strong> <span data-i="foot"></span></footer>
+<noscript>Enable JavaScript to compare local JSON files.</noscript>
+</main></div>
+<script>
+(() => {
+"use strict";
+// The CLI and standalone page use the same comparison rules.
+const VERSION = "0.1.0";
+const MAX_BYTES = 16 * 1024 * 1024;
+const hasText = x => typeof x === "string";
+const count = x => Number.isSafeInteger(x) && x >= 0;
+const object = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const kinds = new Set(["missing", "added", "changed", "glyph"]);
+const skips = ["fuzzy", "empty", "ambiguousPlural", "systemDependent"];
+const flags = xs => Array.isArray(xs) && xs.every(x => hasText(x) &&
+  /^--[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/.test(x)) && new Set(xs).size === xs.length;
+
+function validateFinding(f) {
+  if (!object(f) || !count(f.location) || !f.location ||
+      !(f.form === null || count(f.form)) || !hasText(f.context) ||
+      !hasText(f.source) || !hasText(f.target) || !kinds.has(f.kind) ||
+      !flags(f.missing) || !flags(f.added)) return false;
+  const absent = new Set(f.missing);
+  if (f.added.some(x => absent.has(x))) return false;
+  if (f.kind === "added") return !absent.size && f.added.length > 0;
+  if (f.kind === "missing") return absent.size > 0 && !f.added.length;
+  if (f.kind === "changed") return absent.size > 0 && f.added.length > 0;
+  return absent.size > 0; // A lookalike may also introduce a truncated ASCII option.
+}
+
+function index(report, label) {
+  if (!object(report) || !hasText(report.version) || !report.version.trim() ||
+      !Array.isArray(report.reports) || !report.reports.length || !Array.isArray(report.errors))
+    throw new Error(label + " must be a complete Flagproof JSON report.");
+  if (report.errors.length) throw new Error(label + " contains scan errors. Rescan the input first.");
+  const out = new Map();
+  for (const [i, file] of report.reports.entries()) {
+    if (!object(file) || !hasText(file.name) || !file.name.trim() ||
+        !["po", "mo", "text"].includes(file.format) ||
+        !count(file.checked) || !count(file.withOptions) || file.withOptions > file.checked ||
+        !Array.isArray(file.findings) || file.findings.length > file.withOptions ||
+        !object(file.skipped) || skips.some(k => !(file.format === "text" && file.skipped[k] === undefined)
+          && !count(file.skipped[k])) || !file.findings.every(validateFinding))
+      throw new Error(label + " has an invalid catalog at position " + (i + 1) + ".");
+    if (out.has(file.name)) throw new Error(label + " repeats a catalog name. Use unique paths.");
+    out.set(file.name, file);
+  }
+  return out;
+}
+
+function parseReport(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength > MAX_BYTES)
+    throw new Error("Expected up to 16 MiB of JSON.");
+  let report;
+  try {
+    report = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new Error("Cannot read JSON. Select a UTF-8 Flagproof report.");
+  }
+  index(report, "Input");
+  return report;
+}
+
+function signature(f) {
+  // An array encoding keeps embedded separators in user text unambiguous.
+  return JSON.stringify([f.context, f.form, f.source, f.target, f.kind,
+    [...f.missing].sort(), [...f.added].sort()]);
+}
+
+function compareReports(before, after) {
+  const oldFiles = index(before, "Baseline"), newFiles = index(after, "Current report");
+  if (before.version !== after.version)
+    throw new Error("Different Flagproof versions. Run both scans with the same release.");
+  const rows = [], coverage = [];
+  const counts = { new: 0, existing: 0, gone: 0, unscanned: 0 };
+  function add(status, file, finding) {
+    counts[status]++;
+    rows.push({status, name: file.name, format: file.format, finding});
+  }
+  for (const [name, current] of newFiles) {
+    const previous = oldFiles.get(name);
+    if (previous && previous.format !== current.format)
+      throw new Error("Catalog format changed under the same name. Check the input paths.");
+    if (previous) {
+      for (const metric of ["checked", ...skips]) {
+        const a = metric === "checked" ? previous.checked : previous.skipped[metric] ?? 0;
+        const b = metric === "checked" ? current.checked : current.skipped[metric] ?? 0;
+        if (metric === "checked" ? b < a : b > a)
+          coverage.push({name, metric, before: a, after: b});
+      }
+    }
+    // Match copies one-to-one in report order. Line numbers can move.
+    const groups = new Map();
+    for (const f of previous?.findings ?? []) {
+      const key = signature(f);
+      if (!groups.has(key)) groups.set(key, {items: [], used: 0});
+      groups.get(key).items.push(f);
+    }
+    for (const f of current.findings) {
+      const bucket = groups.get(signature(f));
+      if (bucket && bucket.used < bucket.items.length) {
+        bucket.used++;
+        add("existing", current, f);
+      } else add("new", current, f);
+    }
+    for (const {items, used} of groups.values())
+      for (let i = used; i < items.length; i++) add("gone", previous, items[i]);
+  }
+  for (const [name, file] of oldFiles) {
+    if (newFiles.has(name)) continue;
+    coverage.push({name, metric: "absent", before: file.checked, after: null});
+    for (const f of file.findings) add("unscanned", file, f);
+  }
+  return {version: VERSION, scanner: before.version, beforeFiles: oldFiles.size,
+    afterFiles: newFiles.size, counts, coverage, rows};
+}
+
+// Whitelist fields for sharing. A catalog can contain private translation text.
+function summary(diff) {
+  return {...diff, rows: diff.rows.map(({status,name,format,finding: f}) => ({
+    status, name, format, location: f.location, form: f.form, kind: f.kind,
+    missing: f.missing, added: f.added
+  }))};
+}
+
+function exitCode(diff, {strictCoverage = false, advisory = false} = {}) {
+  if (diff.coverage.some(c => strictCoverage || c.metric === "absent")) return 2;
+  return diff.counts.new && !advisory ? 1 : 0;
+}
+
+const sampleA = {"version":"0.1.0","reports":[{"name":"po/zh_CN.po","format":"po","checked":5,"withOptions":5,"skipped":{"fuzzy":0,"empty":0,"ambiguousPlural":0,"systemDependent":0},"findings":[{"location":1,"form":null,"context":"","kind":"changed","missing":["--dry-run"],"added":["--dryrun"],"source":"Preview the patch with --dry-run.","target":"使用 --dryrun 预览补丁。"},{"location":4,"form":null,"context":"","kind":"glyph","missing":["--verbose"],"added":[],"source":"Run --verbose to include details.","target":"添加 —verbose 以显示详情。"}]}],"errors":[]}, sampleB = {"version":"0.1.0","reports":[{"name":"po/zh_CN.po","format":"po","checked":5,"withOptions":5,"skipped":{"fuzzy":0,"empty":0,"ambiguousPlural":0,"systemDependent":0},"findings":[{"location":6,"form":null,"context":"","kind":"glyph","missing":["--verbose"],"added":[],"source":"Run --verbose to include details.","target":"添加 —verbose 以显示详情。"},{"location":9,"form":null,"context":"","kind":"changed","missing":["--format"],"added":["--formato"],"source":"Select a format with --format.","target":"用 --formato 选择格式。"}]}],"errors":[]};
+// Inlined after the comparison module and two demo reports by build.mjs.
+const words = {
+  en: {
+    offline:"Offline · Stays on this device", title:"Translation changes", sub:"Compare two Flagproof JSON reports and review new option errors.",
+    demo:"Load example",save:"Export summary",base:"Baseline report",now:"Current report",open:"Choose JSON…",swap:"Swap reports",
+    sample:"Example · Both scans found two issues. One disappeared and a new one took its place. Choose either report to start your own comparison.",
+    need:"Choose both reports to compare. The example is cleared when you select your first file.",
+    busy:"Reading report…", error:"Could not compare these reports.", invalid:"Could not read this file. Choose a complete Flagproof JSON report up to 16 MiB.",
+    active:"catalogs before → after",new:"New",existing:"Existing",gone:"Gone",unscanned:"Unscanned", all:"All", filter:"Filter findings",search:"Search options, files or text",
+    count:"Findings", none:"No findings match this filter.", clean:"Neither report has findings. Check coverage above.", more:"Show more", noFile:"catalog missing",
+    source:"Source",target:"Translation",context:"Context",missing:"Missing",added:"Added",changed:"Spelling change",glyph:"Lookalike characters",
+    footTitle:"Review before merging.",foot:"Gone means the exact finding no longer appears. A wording change can also cause this. Exports include all file names, positions and option names, without source text, translations or context.",
+    lang:"简体中文"
+  },
+  zh: {
+    offline:"离线检查 · 文件留在本机",title:"翻译差异复核",sub:"对比两份 Flagproof JSON 报告，找出本次新增的命令行参数问题。",
+    demo:"载入示例",save:"导出摘要",base:"基准报告",now:"当前报告",open:"选择 JSON…",swap:"交换两份报告",
+    sample:"示例 · 两次检查各有两条问题。一条旧问题消失了，同时出现一条新问题。点击上方任一报告，即可开始自己的对比。",
+    need:"请选齐两份报告。载入第一个文件后会清空示例，避免混用。",busy:"正在读取报告…",error:"无法比较这两份报告。",invalid:"无法读取，请使用不超过 16 MiB 的完整 Flagproof JSON 报告。",
+    active:"语言包数（基准 → 当前）",new:"新增",existing:"仍存在",gone:"已消失",unscanned:"未扫描",all:"全部",filter:"按状态筛选",search:"搜索参数、文件或文本",
+    count:"复核条目",none:"没有符合筛选条件的条目。",clean:"两份报告都没有发现问题，请同时留意检查范围。",more:"显示更多",noFile:"未扫描该文件",
+    source:"原文",target:"译文",context:"上下文",missing:"缺少参数",added:"新增参数",changed:"参数变化",glyph:"相似字符",
+    footTitle:"合并前请复核。",foot:"「已消失」只表示这条记录不再完全匹配，改动措辞也会产生这种结果。导出摘要包含所有文件名、位置和参数名，省略原文、译文及上下文。",lang:"English"
+  }
+};
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+let lang = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+let slots, diff, example, status, size, problem = "", busy = false;
+const t = key => words[lang][key];
+const states = ["new","existing","gone","unscanned"];
+const showName = s => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "\uFFFD");
+const statButtons = {};
+for (const s of states) {
+  const button = el("button", undefined, "stat " + s);
+  button.onclick = () => { status = status === s ? "all" : s; size = 40; renderRows(); };
+  statButtons[s] = button;
+  $("stats").append(button);
+}
+
+function detail(row) {
+  const {name,format,status: s,finding:f} = row;
+  const item = el("details");
+  const head = el("summary"), change = el("span", undefined, "change");
+  const loc = showName(name) + (format === "mo" ? "#" : ":") + f.location + (f.form === null ? "" : "[" + f.form + "]");
+  if (f.missing.length) change.append(el("span", "− " + f.missing.join(", "), "minus"));
+  if (f.added.length) change.append(el("span",(f.missing.length ? "   " : "") + "+ " + f.added.join(", "), "plus"));
+  head.append(el("span", t(s), "pill " + s), el("bdi", loc, "where"), change);
+  const body = el("div", undefined, "info");
+  for (const field of ["source","target"]) {
+    const part = el("section");
+    part.append(el("small", t(field)), el("p", f[field]));
+    body.append(part);
+  }
+  body.append(el("div",t(f.kind) + (f.context ? " · " + t("context") + " / " + f.context : ""), "meta"));
+  item.append(head, body);
+  return item;
+}
+
+function renderRows() {
+  for (const s of states) {
+    const b = statButtons[s];
+    b.setAttribute("aria-pressed",String(status === s));
+    b.disabled = !diff;
+    b.replaceChildren(el("span",t(s)),el("strong",diff ? String(diff.counts[s]) : "–"));
+  }
+  $("all").setAttribute("aria-pressed", String(status === "all"));
+  const query = $("search").value.toLowerCase().trim();
+  const rows = diff ? diff.rows.filter(({status:s,name,finding:f}) =>
+    (status === "all" || s === status) && (!query ||
+      [name,f.context,f.source,f.target,...f.added,...f.missing].some(v=>v.toLowerCase().includes(query)))) : [];
+  $("list").replaceChildren(...rows.slice(0,size).map(detail));
+  $("count").textContent = t("count") + (diff ? "  ·  " + rows.length : "");
+  $("empty").textContent = diff?.rows.length ? t("none") : t("clean");
+  $("empty").hidden = !diff || rows.length > 0;
+  $("more").hidden = rows.length <= size;
+}
+
+function draw() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  for (const n of document.querySelectorAll("[data-i]")) n.textContent = t(n.dataset.i);
+  $("lang").textContent = t("lang");
+  $("swap").title = t("swap");
+  $("swap").setAttribute("aria-label",t("swap"));
+  $("stats").setAttribute("aria-label",t("filter"));
+  $("search").placeholder = t("search");
+  $("search").setAttribute("aria-label", t("search"));
+  for (const id of ["a","b"]) $(id).textContent = slots[id] ? showName(slots[id].name) : t("open");
+  for (const id of ["baseline","current","demo"]) $(id).disabled = busy;
+  $("swap").disabled = busy || !slots.a || !slots.b;
+  for (const id of ["save","all","search"]) $(id).disabled = !diff;
+  $("notice").textContent = busy ? t("busy") : example ? t("sample") :
+    diff ? t("active") + "   " + diff.beforeFiles + " → " + diff.afterFiles : problem ? "" : t("need");
+  $("error").textContent = problem ? t(problem) + (problem === "error" ? " " + reason : "") : "";
+  $("warnings").textContent = (diff?.coverage ?? []).map(c => showName(c.name) + " · " +
+    (c.metric === "absent" ? t("noFile") : c.metric + " " + c.before + " → " + c.after)).join("\n");
+  renderRows();
+}
+let reason = "";
+function compare() {
+  diff = null;
+  problem = "";
+  if (slots.a && slots.b) {
+    try { diff = compareReports(slots.a.data,slots.b.data); }
+    catch (e) { problem = "error"; reason = e.message; }
+  }
+  status = "all"; size = 40; $("search").value = "";
+  draw();
+}
+function loadExample() {
+  example = true;
+  slots = {a:{name:"before.json",data:sampleA},b:{name:"after.json",data:sampleB}};
+  compare();
+}
+async function load(id,file) {
+  if (!file || busy) return;
+  if (example) slots = {};
+  example = false; busy = true; diff = null; slots[id] = null;
+  problem = ""; draw();
+  try {
+    if (file.size > MAX_BYTES) throw new Error("Size limit");
+    slots[id] = {name:file.name, data:parseReport(new Uint8Array(await file.arrayBuffer()))};
+  } catch {
+    busy = false; problem = "invalid"; draw(); return;
+  }
+  busy = false; compare();
+}
+for (const [button,input,id] of [["baseline","fileA","a"],["current","fileB","b"]]) {
+  $(button).onclick = () => $(input).click();
+  $(input).onchange = () => {
+    const file = $(input).files[0];
+    $(input).value = "";
+    return load(id,file);
+  };
+}
+$("swap").onclick = () => { [slots.a,slots.b] = [slots.b,slots.a]; compare(); };
+$("lang").onclick = () => { lang = lang === "en" ? "zh" : "en"; draw(); };
+$("demo").onclick = loadExample;
+$("all").onclick = () => { status = "all"; size = 40; renderRows(); };
+$("more").onclick = () => { size += 40; renderRows(); };
+$("search").oninput = () => { size = 40; renderRows(); };
+$("save").onclick = () => {
+  if (!diff) return;
+  const data = JSON.stringify(summary(diff), null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([data], {type:"application/json"}));
+  const link = el("a");
+  link.href = url; link.download = "flagproof-delta-summary.json";
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+loadExample();
+
+})();
+</script>
+</body>
+</html>

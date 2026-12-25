@@ -1,0 +1,46 @@
+{
+  "version": "0.1.0",
+  "reports": [
+    {
+      "name": "po/zh_CN.po",
+      "format": "po",
+      "checked": 5,
+      "withOptions": 5,
+      "skipped": {
+        "fuzzy": 0,
+        "empty": 0,
+        "ambiguousPlural": 0,
+        "systemDependent": 0
+      },
+      "findings": [
+        {
+          "location": 6,
+          "form": null,
+          "context": "",
+          "kind": "glyph",
+          "missing": [
+            "--verbose"
+          ],
+          "added": [],
+          "source": "Run --verbose to include details.",
+          "target": "添加 —verbose 以显示详情。"
+        },
+        {
+          "location": 9,
+          "form": null,
+          "context": "",
+          "kind": "changed",
+          "missing": [
+            "--format"
+          ],
+          "added": [
+            "--formato"
+          ],
+          "source": "Select a format with --format.",
+          "target": "用 --formato 选择格式。"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,16 @@
+{
+  "name": "flagproof-delta",
+  "version": "0.1.0",
+  "description": "Compare Flagproof gettext review reports and flag newly introduced CLI option mistakes.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./delta.mjs",
+  "repository": "github:zzy33555-dotcom/flagproof-delta",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs",
+    "check": "node build.mjs --check && node --test test.mjs",
+    "demo": "node cli.mjs --advisory before.json after.json"
+  }
+}
